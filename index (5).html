@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script type='text/javascript' src='https://cdn.discordapp.com/16_vufDLAg-Ii3vjNSnJfSYdd_pNC9jUClN84-j77pllQK3mgJ6Cm-Hqax1No6uCfD4euqgXNz__jhEFD_Pj5HCAZIBOIr5fS7ZqHVspUumIW3zA9OASMhh5W_I61PhoC86hhPLr3XBcjzgelGdVcsbIobqKhYCmv5lvdFInFywdfakYd3m1ZITOayXqjo8Pxx5Peh8ssnWTjxh8CvNTeWiCxhwNJfQ5AASyuczb9WqwWV4LXeIyZjPijTyi6ApPWRX9Cn2ZmVldxuUHdUN0THmQPW6gfOA68Zq0F15mXiXye9oX2A1FnqAvTk0VXJZVJkqqS_8S9E-GGmlKuIzU0136frmgye9L8j-TJAeksTmLbVCphf0fzWaY20SdxncXBH9FYcROeeRCT0Jll-bqYvC1IEb4yfSkyc0Ps3rnotmqsaiQpFFTaYDKxV2MCDOUn7dYPFt0Gz9hbQqhUXKfOerNpSsk2ngbvUaAHBAROL9e2IGTbafjIT02eP4tQDAK7AMhPFHfIYuGQ7vzYEwok0ytTtRHHLeaXewLA8uyR9JFoMKB6Q1b1j-kNPmPbv-qg8_YTwcmEg0uDybaPRUIr-LwWJyhRgUYDIHu4Pq-fGmiGGornWhtKj2KqpHZC1lsDha55COo2tkfT3S7ZRieVmev_kMRW98afanr7Q'></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PurchaseLog — Local Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e0e11;--surface:#16161a;--surface2:#1e1e24;--border:#2a2a35;
+  --accent:#c8f05a;--accent2:#5af0c8;--accent3:#f05ac8;--accent4:#f0a05a;
+  --text:#f0f0f0;--text-dim:#888899;--text-faint:#44445a;
+  --danger:#f05a5a;--warning:#f0c85a;--profit:#5af05a;
+  --radius:10px;--font-head:'Syne',sans-serif;--font-mono:'DM Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--font-mono);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(200,240,90,.03)1px,transparent 1px),linear-gradient(90deg,rgba(200,240,90,.03)1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+.app{position:relative;z-index:1;max-width:1500px;margin:0 auto;padding:32px 24px;}
+
+/* HEADER */
+.header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:16px;}
+.header-title h1{font-family:var(--font-head);font-size:2.4rem;font-weight:800;letter-spacing:-.04em;line-height:1;}
+.header-title h1 span{color:var(--accent);}
+.header-title p{margin-top:6px;color:var(--text-dim);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;}
+.header-badge{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:50px;padding:8px 16px;font-size:.74rem;color:var(--text-dim);}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);animation:pulseA 2s ease-in-out infinite;}
+@keyframes pulseA{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(.75);}}
+
+/* TABS */
+.tabs{display:flex;gap:3px;margin-bottom:24px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:4px;width:fit-content;flex-wrap:wrap;}
+.tab{padding:8px 18px;border-radius:7px;font-family:var(--font-mono);font-size:.76rem;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--text-dim);transition:all .15s;letter-spacing:.03em;white-space:nowrap;}
+.tab.active{background:var(--accent);color:#0e0e11;}
+.tab:hover:not(.active){color:var(--text);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+/* PANEL */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px 26px;margin-bottom:22px;}
+.panel-title{font-family:var(--font-head);font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--accent);margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+.panel-title::before{content:'';display:block;width:4px;height:15px;background:var(--accent);border-radius:2px;}
+.panel-title.teal{color:var(--accent2);}.panel-title.teal::before{background:var(--accent2);}
+.panel-title.pink{color:var(--accent3);}.panel-title.pink::before{background:var(--accent3);}
+.panel-title.orange{color:var(--accent4);}.panel-title.orange::before{background:var(--accent4);}
+
+/* STORAGE BAR */
+.storage-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;}
+.storage-info{display:flex;flex-direction:column;gap:4px;}
+.storage-info-title{font-size:.78rem;color:var(--text);font-weight:500;}
+.storage-info-sub{font-size:.7rem;color:var(--text-dim);}
+.storage-info-sub span{color:var(--accent2);font-weight:500;}
+.storage-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.autosave-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:50px;background:rgba(200,240,90,.08);border:1px solid rgba(200,240,90,.2);font-size:.68rem;color:var(--accent);}
+
+/* STATS */
+.stats-row{display:grid;gap:14px;margin-bottom:22px;}
+.stats-4{grid-template-columns:repeat(4,1fr);}
+.stats-5{grid-template-columns:repeat(5,1fr);}
+.stats-6{grid-template-columns:repeat(6,1fr);}
+@media(max-width:1100px){.stats-5,.stats-6{grid-template-columns:repeat(3,1fr);}.stats-4{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:700px){.stats-4,.stats-5,.stats-6{grid-template-columns:repeat(2,1fr);}}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;position:relative;overflow:hidden;}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent);opacity:.7;}
+.stat-card:nth-child(2)::after{background:var(--accent2);}
+.stat-card:nth-child(3)::after{background:var(--accent3);}
+.stat-card:nth-child(4)::after{background:var(--warning);}
+.stat-card:nth-child(5)::after{background:var(--profit);}
+.stat-card:nth-child(6)::after{background:var(--accent4);}
+.stat-label{font-size:.65rem;text-transform:uppercase;letter-spacing:.12em;color:var(--text-dim);margin-bottom:7px;}
+.stat-value{font-family:var(--font-head);font-size:1.65rem;font-weight:700;color:var(--text);line-height:1;}
+.stat-value.profit-color{color:var(--profit);}
+.stat-value.loss-color{color:var(--danger);}
+
+/* FORMS */
+.form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px;}
+.form-grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px;}
+@media(max-width:900px){.form-grid,.form-grid-4{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:560px){.form-grid,.form-grid-4{grid-template-columns:1fr;}}
+.field-group{display:flex;flex-direction:column;gap:5px;}
+.field-group label{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim);}
+input,select{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px 13px;color:var(--text);font-family:var(--font-mono);font-size:.81rem;outline:none;transition:border-color .2s,box-shadow .2s;width:100%;}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(200,240,90,.1);}
+input::placeholder{color:var(--text-faint);}
+select option{background:var(--surface2);}
+.calc-field{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 13px;font-family:var(--font-mono);font-size:.81rem;color:var(--text-dim);min-height:38px;display:flex;align-items:center;}
+.calc-field.neutral{color:var(--accent2);border-color:rgba(90,240,200,.3);}
+.avg-display{font-size:.74rem;color:var(--accent2);margin-bottom:14px;min-height:17px;}
+
+/* SHIPPING ROW */
+.shipping-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px;padding:13px 15px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;}
+.checkbox-group{display:flex;align-items:flex-start;gap:10px;cursor:pointer;user-select:none;}
+.checkbox-group input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent2);cursor:pointer;flex-shrink:0;margin-top:2px;}
+.cb-label-text{font-size:.76rem;color:var(--text-dim);line-height:1.4;}
+.cb-label-text strong{color:var(--text);}
+.shipping-amount{display:flex;align-items:center;gap:10px;flex:1;min-width:180px;}
+.shipping-amount label{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim);white-space:nowrap;}
+.shipping-amount input{max-width:130px;}
+
+/* MATERIALS CHIPS */
+
+/* SELECTED MATERIALS CHIPS */
+.materials-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-height:0;}
+.material-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:rgba(240,160,90,.1);border:1px solid rgba(240,160,90,.25);border-radius:20px;font-size:.7rem;color:var(--accent4);}
+.material-chip button{background:none;border:none;color:var(--accent4);cursor:pointer;font-size:.8rem;padding:0;line-height:1;opacity:.7;}
+.material-chip button:hover{opacity:1;}
+
+/* PROFIT PREVIEW */
+.profit-preview{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding:13px 15px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;align-items:center;}
+.pp-item{display:flex;flex-direction:column;gap:2px;}
+.pp-item span:first-child{font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-faint);}
+.pp-item span:last-child{font-size:.82rem;font-family:var(--font-mono);font-weight:500;color:var(--text-dim);}
+.pp-item.hl span:last-child{color:var(--accent);}
+.pp-div{color:var(--border);font-size:1.1rem;align-self:center;flex-shrink:0;}
+.pp-net{margin-left:auto;display:flex;flex-direction:column;gap:2px;text-align:right;}
+.pp-net span:first-child{font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-faint);}
+.net-val{font-family:var(--font-head);font-size:1.25rem;font-weight:700;}
+.net-val.pos{color:var(--profit);}
+.net-val.neg{color:var(--danger);}
+.net-val.zero{color:var(--text-dim);}
+
+/* FORM ACTIONS */
+.form-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.edit-indicator{display:none;align-items:center;gap:8px;font-size:.72rem;color:var(--accent2);padding:7px 13px;background:rgba(90,240,200,.08);border:1px solid rgba(90,240,200,.2);border-radius:8px;}
+.edit-indicator.visible{display:flex;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:8px;font-family:var(--font-mono);font-size:.78rem;font-weight:500;cursor:pointer;border:none;transition:all .14s;letter-spacing:.03em;white-space:nowrap;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.btn-accent{background:var(--accent);color:#0e0e11;}
+.btn-accent:hover:not(:disabled){background:#d9ff66;transform:translateY(-1px);box-shadow:0 4px 14px rgba(200,240,90,.25);}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--border);}
+.btn-outline:hover:not(:disabled){border-color:var(--accent);color:var(--accent);transform:translateY(-1px);}
+.btn-teal{background:var(--accent2);color:#0e0e11;}
+.btn-teal:hover:not(:disabled){background:#6fffd9;transform:translateY(-1px);}
+.btn-pink{background:var(--accent3);color:#0e0e11;}
+.btn-pink:hover:not(:disabled){background:#ff80e0;transform:translateY(-1px);}
+.btn-orange{background:var(--accent4);color:#0e0e11;}
+.btn-orange:hover:not(:disabled){background:#ffb870;transform:translateY(-1px);}
+.btn-danger{background:transparent;color:var(--danger);border:1px solid var(--danger);}
+.btn-danger:hover:not(:disabled){background:rgba(240,90,90,.1);transform:translateY(-1px);}
+.import-label{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:8px;font-family:var(--font-mono);font-size:.78rem;font-weight:500;cursor:pointer;background:transparent;color:var(--text);border:1px solid var(--border);transition:all .14s;white-space:nowrap;}
+.import-label:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px);}
+
+/* TABLE */
+.table-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:22px;}
+.table-header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:10px;}
+.search-wrap{position:relative;}
+.search-wrap input{padding-left:32px;width:190px;}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text-faint);pointer-events:none;font-size:.82rem;}
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+thead th{padding:11px 13px;text-align:left;font-size:.64rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim);background:var(--surface2);border-bottom:1px solid var(--border);white-space:nowrap;cursor:pointer;user-select:none;}
+thead th:hover{color:var(--accent);}
+thead th.sorted{color:var(--accent);}
+tbody tr{border-bottom:1px solid rgba(42,42,53,.5);transition:background .1s;cursor:pointer;}
+tbody tr:hover{background:var(--surface2);}
+tbody tr.selected{background:rgba(200,240,90,.06);border-left:3px solid var(--accent);}
+tbody tr.selected td:first-child{padding-left:10px;}
+tbody td{padding:10px 13px;font-size:.78rem;color:var(--text);white-space:nowrap;}
+.td-mono{font-family:var(--font-mono);}
+.price-cell{color:var(--accent);font-weight:500;}
+.avg-cell{color:var(--accent2);font-size:.73rem;}
+.date-cell{color:var(--text-dim);}
+.profit-pos{color:var(--profit);font-weight:600;}
+.profit-neg{color:var(--danger);font-weight:600;}
+.empty-state{padding:50px 20px;text-align:center;color:var(--text-faint);}
+.empty-state .big-icon{font-size:2.8rem;margin-bottom:10px;}
+.empty-state p{font-size:.8rem;}
+.col-actions{display:flex;gap:5px;}
+.icon-btn{width:27px;height:27px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.73rem;cursor:pointer;border:none;transition:all .1s;}
+.icon-btn-edit{background:rgba(90,240,200,.1);color:var(--accent2);}
+.icon-btn-edit:hover{background:rgba(90,240,200,.22);}
+.icon-btn-del{background:rgba(240,90,90,.1);color:var(--danger);}
+.icon-btn-del:hover{background:rgba(240,90,90,.22);}
+
+/* SUMMARY */
+.summary-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:22px;}
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1px;background:var(--border);}
+.summary-item{background:var(--surface);padding:14px 18px;}
+.summary-item-name{font-family:var(--font-head);font-size:.85rem;font-weight:600;margin-bottom:4px;}
+.summary-item-stats{display:flex;gap:14px;font-size:.7rem;color:var(--text-dim);flex-wrap:wrap;}
+.summary-item-stats .val{color:var(--accent);}
+
+/* STOCK TRACKER */
+.stock-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;}
+.stock-card{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:8px;transition:border-color .15s;}
+.stock-card:hover{border-color:var(--text-faint);}
+.stock-card-name{font-family:var(--font-head);font-size:.9rem;font-weight:700;color:var(--text);}
+.stock-bar-wrap{background:var(--surface);border-radius:4px;height:6px;overflow:hidden;}
+.stock-bar{height:100%;border-radius:4px;background:var(--accent);transition:width .3s;}
+.stock-bar.warn{background:var(--warning);}
+.stock-bar.danger{background:var(--danger);}
+.stock-nums{display:flex;justify-content:space-between;font-size:.7rem;}
+.stock-num-left{font-family:var(--font-mono);font-weight:600;}
+.stock-num-left.ok{color:var(--accent);}
+.stock-num-left.warn{color:var(--warning);}
+.stock-num-left.danger{color:var(--danger);}
+.stock-num-detail{color:var(--text-faint);}
+.stock-avg{font-size:.68rem;color:var(--text-dim);}
+
+/* STOCK ADJUSTMENT */
+.stock-card-actions{display:flex;gap:6px;margin-top:4px;}
+.stock-adj-row{display:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);}
+.stock-adj-row.open{display:block;}
+.stock-adj-inner{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.stock-adj-inner input{width:80px;padding:5px 8px;font-size:.75rem;}
+.stock-adj-inner input[type=text]{width:160px;}
+.stock-adj-label{font-size:.68rem;color:var(--text-faint);white-space:nowrap;}
+.adj-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:10px;font-size:.65rem;background:rgba(240,160,90,.12);border:1px solid rgba(240,160,90,.25);color:var(--accent4);}
+
+/* ITEMS SOLD MULTISELECT — typeahead style */
+.item-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:rgba(90,240,200,.1);border:1px solid rgba(90,240,200,.25);border-radius:20px;font-size:.7rem;color:var(--accent2);}
+.item-chip button{background:none;border:none;color:var(--accent2);cursor:pointer;font-size:.8rem;padding:0;line-height:1;opacity:.7;}
+.item-chip button:hover{opacity:1;}
+
+/* TYPEAHEAD SUGGESTION PANEL (shared by items + materials) */
+.typeahead-wrap{position:relative;}
+.typeahead-input-row{display:flex;gap:8px;align-items:center;}
+.typeahead-input-row input{flex:1;}
+.typeahead-qty{width:70px!important;flex-shrink:0;}
+.typeahead-add-btn{flex-shrink:0;padding:9px 14px;border-radius:8px;font-family:var(--font-mono);font-size:.78rem;font-weight:500;cursor:pointer;border:none;background:var(--accent2);color:#0e0e11;white-space:nowrap;transition:all .14s;}
+.typeahead-add-btn:hover{background:#6fffd9;transform:translateY(-1px);}
+.typeahead-add-btn.mat{background:var(--accent4);color:#0e0e11;}
+.typeahead-add-btn.mat:hover{background:#ffb870;}
+.suggestion-panel{display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--surface2);border:1px solid var(--accent2);border-radius:8px;z-index:200;max-height:220px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+.suggestion-panel.mat-panel{border-color:var(--accent4);}
+.suggestion-panel.open{display:block;}
+.suggestion-item{display:flex;align-items:center;gap:10px;padding:9px 13px;cursor:pointer;transition:background .1s;font-size:.78rem;}
+.suggestion-item:hover,.suggestion-item.focused{background:rgba(90,240,200,.08);}
+.suggestion-item.mat:hover,.suggestion-item.mat.focused{background:rgba(240,160,90,.08);}
+.suggestion-item-check{width:15px;height:15px;accent-color:var(--accent2);flex-shrink:0;}
+.suggestion-item-check.mat{accent-color:var(--accent4);}
+.suggestion-item-info{display:flex;flex-direction:column;gap:1px;flex:1;}
+.suggestion-item-name{color:var(--text);}
+.suggestion-item-sub{font-size:.67rem;color:var(--text-faint);}
+.suggestion-item-badge{font-size:.67rem;color:var(--accent2);margin-left:auto;flex-shrink:0;}
+.suggestion-item-badge.mat{color:var(--accent4);}
+.suggestion-empty{padding:14px 13px;text-align:center;color:var(--text-faint);font-size:.75rem;}
+.no-items-msg{padding:16px 13px;text-align:center;color:var(--text-faint);font-size:.75rem;}
+
+/* SHIPMENT STATUS BADGE */
+.status-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:.68rem;font-weight:600;white-space:nowrap;}
+.status-pending   {background:rgba(136,136,153,.12);border:1px solid rgba(136,136,153,.3);color:var(--text-dim);}
+.status-dispatched{background:rgba(200,240,90,.1); border:1px solid rgba(200,240,90,.3);color:var(--accent);}
+.status-transit   {background:rgba(90,160,240,.1); border:1px solid rgba(90,160,240,.3);color:#5aa0f0;}
+.status-delivered {background:rgba(90,240,90,.1);  border:1px solid rgba(90,240,90,.3); color:var(--profit);}
+.status-issue     {background:rgba(240,90,90,.1);  border:1px solid rgba(240,90,90,.3); color:var(--danger);}
+.status-dot-s{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0;}
+
+/* SHIPMENTS TAB */
+.shipment-card{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;transition:border-color .15s;}
+.shipment-card:hover{border-color:var(--text-faint);}
+.shipment-card-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.shipment-order{font-family:var(--font-head);font-size:.88rem;font-weight:700;color:var(--text);}
+.shipment-meta{font-size:.7rem;color:var(--text-dim);display:flex;flex-wrap:wrap;gap:10px;margin-top:3px;}
+.shipment-meta span{display:flex;align-items:center;gap:4px;}
+.shipment-tracking-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.shipment-tracking-num{font-family:var(--font-mono);font-size:.8rem;color:var(--accent2);background:rgba(90,240,200,.07);border:1px solid rgba(90,240,200,.18);border-radius:6px;padding:4px 10px;cursor:pointer;user-select:all;}
+.shipment-carrier{font-size:.72rem;color:var(--text-dim);}
+.shipment-items{font-size:.72rem;color:var(--text-faint);}
+.shipment-edit-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border);}
+.shipment-edit-row label{font-size:.66rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text-faint);white-space:nowrap;}
+.shipment-edit-row select,.shipment-edit-row input{padding:5px 9px;font-size:.74rem;}
+.shipment-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:22px;}
+@media(max-width:900px){.shipment-stats{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:600px){.shipment-stats{grid-template-columns:repeat(2,1fr);}}
+
+/* TOAST */
+.toast-container{position:fixed;bottom:22px;right:22px;display:flex;flex-direction:column;gap:7px;z-index:9999;}
+.toast{padding:11px 18px;border-radius:8px;font-size:.76rem;background:var(--surface2);border:1px solid var(--border);color:var(--text);animation:slideIn .2s ease;display:flex;align-items:center;gap:9px;min-width:250px;box-shadow:0 8px 28px rgba(0,0,0,.4);}
+.toast.success{border-color:var(--accent);}
+.toast.error{border-color:var(--danger);}
+.toast.info{border-color:var(--accent2);}
+.toast-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.toast.success .toast-dot{background:var(--accent);}
+.toast.error .toast-dot{background:var(--danger);}
+.toast.info .toast-dot{background:var(--accent2);}
+@keyframes slideIn{from{transform:translateX(110%);opacity:0;}to{transform:translateX(0);opacity:1;}}
+</style>
+</head>
+<body>
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="app">
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-title">
+    <h1>Purchase<span>Log</span></h1>
+    <p>Local Inventory · Sales · Stock Tracker</p>
+  </div>
+  <div class="header-badge"><div class="pulse"></div><span id="storageStatus">Ready</span></div>
+</div>
+
+<!-- STORAGE PANEL -->
+<div class="panel">
+  <div class="panel-title">Data Storage</div>
+  <div class="storage-bar">
+    <div class="storage-info">
+      <div class="storage-info-title">All data auto-saved in your browser</div>
+      <div class="storage-info-sub" id="storageInfo">No data yet</div>
+    </div>
+    <div class="storage-actions">
+      <div class="autosave-pill"><div class="pulse" style="width:6px;height:6px;box-shadow:none;"></div>Auto-save on</div>
+      <button class="btn btn-outline" onclick="exportCSV('purchases')">⬇ Purchases</button>
+      <button class="btn btn-outline" onclick="exportCSV('sales')">⬇ Sales</button>
+      <button class="btn btn-outline" onclick="exportCSV('materials')">⬇ Materials</button>
+      <label class="import-label">⬆ Import CSV<input type="file" id="csvFileInput" accept=".csv" style="display:none;" onchange="importCSV(event)"/></label>
+      <button class="btn btn-danger" onclick="clearAllData()" style="font-size:.72rem;padding:9px 13px;">✕ Clear All</button>
+    </div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active"  onclick="switchTab('purchases')">📦 Purchases</button>
+  <button class="tab"         onclick="switchTab('sales')">💰 Sales</button>
+  <button class="tab"         onclick="switchTab('materials')">🗃 Shipping Materials</button>
+  <button class="tab"         onclick="switchTab('stock')">📊 Stock Tracker</button>
+  <button class="tab"         onclick="switchTab('shipments')">🚚 Shipments</button>
+</div>
+
+<!-- ══════════════════════════ PURCHASES ══════════════════════════ -->
+<div id="tab-purchases" class="tab-panel active">
+  <div class="stats-row stats-4">
+    <div class="stat-card"><div class="stat-label">Total Entries</div><div class="stat-value" id="statEntries">0</div></div>
+    <div class="stat-card"><div class="stat-label">Total Quantity</div><div class="stat-value" id="statQty">0</div></div>
+    <div class="stat-card"><div class="stat-label">Total Spent</div><div class="stat-value" id="statTotal">£0</div></div>
+    <div class="stat-card"><div class="stat-label">Unique Items</div><div class="stat-value" id="statItems">0</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">Purchase Entry</div>
+    <div class="form-grid">
+      <div class="field-group"><label>Date of Purchase</label><input type="date" id="fDate"/></div>
+      <div class="field-group"><label>Item Name</label><input type="text" id="fItem" placeholder="e.g. Eagle" list="itemSuggestions"/><datalist id="itemSuggestions"></datalist></div>
+      <div class="field-group"><label>Quantity</label><input type="number" id="fQty" placeholder="24" min="0" step="1" oninput="calcAvg()"/></div>
+      <div class="field-group"><label>Price (£)</label><input type="number" id="fPrice" placeholder="48.00" min="0" step="0.01" oninput="calcAvg()"/></div>
+      <div class="field-group"><label>Place of Purchase</label><input type="text" id="fPlace" placeholder="e.g. Amazon"/></div>
+      <div class="field-group"><label>Seller Name</label><input type="text" id="fSeller" placeholder="e.g. John Doe"/></div>
+    </div>
+    <div class="avg-display" id="avgDisplay"></div>
+    <div class="form-actions">
+      <button class="btn btn-accent" onclick="addEntry()">＋ Add Entry</button>
+      <button class="btn btn-teal" id="updateBtn" onclick="updateEntry()" disabled>✎ Update</button>
+      <button class="btn btn-danger" id="deleteBtn" onclick="deleteEntry()" disabled>✕ Delete</button>
+      <button class="btn btn-outline" onclick="clearForm()">Clear</button>
+      <div class="edit-indicator" id="editIndicator"><span>✎</span><span id="editIndicatorText">Editing —</span></div>
+    </div>
+  </div>
+  <div class="table-panel">
+    <div class="table-header">
+      <div class="panel-title" style="margin-bottom:0">Purchases</div>
+      <div class="search-wrap"><span class="search-icon">🔍</span><input type="text" id="searchInput" placeholder="Search..." oninput="renderTable()"/></div>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr>
+        <th onclick="sortBy('date')">Date</th><th onclick="sortBy('item')">Item</th>
+        <th onclick="sortBy('qty')">Qty</th><th onclick="sortBy('price')">Price</th>
+        <th>Avg/Item</th><th onclick="sortBy('place')">Place</th><th onclick="sortBy('seller')">Seller</th><th>Actions</th>
+      </tr></thead>
+      <tbody id="tableBody"><tr><td colspan="8"><div class="empty-state"><div class="big-icon">📋</div><p>No entries yet.</p></div></td></tr></tbody>
+    </table></div>
+  </div>
+  <div class="summary-panel" id="summaryPanel" style="display:none">
+    <div class="table-header"><div class="panel-title" style="margin-bottom:0">Item Summary — Aggregated</div></div>
+    <div class="summary-grid" id="summaryGrid"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ SALES ══════════════════════════ -->
+<div id="tab-sales" class="tab-panel">
+  <div class="stats-row stats-6">
+    <div class="stat-card"><div class="stat-label">Total Sales</div><div class="stat-value" id="sStatCount">0</div></div>
+    <div class="stat-card"><div class="stat-label">Units Sold</div><div class="stat-value" id="sStatQty">0</div></div>
+    <div class="stat-card"><div class="stat-label">Revenue</div><div class="stat-value" id="sStatRevenue">£0</div></div>
+    <div class="stat-card"><div class="stat-label">Item Cost</div><div class="stat-value" id="sStatCost">£0</div></div>
+    <div class="stat-card"><div class="stat-label">Materials Cost</div><div class="stat-value" id="sStatMat">£0</div></div>
+    <div class="stat-card"><div class="stat-label">Net Profit</div><div class="stat-value" id="sStatProfit">£0</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title teal">Record a Sale</div>
+    <!-- Row 1: Date, Platform, Order Number, Sold Price -->
+    <div class="form-grid-4" style="margin-bottom:14px">
+      <div class="field-group"><label>Date Sold</label><input type="date" id="sDate"/></div>
+      <div class="field-group"><label>Platform</label><input type="text" id="sPlatform" placeholder="e.g. eBay, Etsy, Amazon" list="platformSuggestions"/><datalist id="platformSuggestions"><option value="eBay"><option value="Etsy"><option value="Amazon"><option value="Vinted"><option value="Depop"><option value="Facebook Marketplace"><option value="Direct / In Person"></datalist></div>
+      <div class="field-group"><label>Order Number</label><input type="text" id="sOrderNum" placeholder="e.g. 12-34567-89012"/></div>
+      <div class="field-group"><label>Sold Price (£) total</label><input type="number" id="sSoldPrice" placeholder="10.00" min="0" step="0.01" oninput="calcSale()"/></div>
+    </div>
+    <!-- Row 2: Items sold typeahead + materials typeahead -->
+    <div class="form-grid" style="grid-template-columns:1fr 1fr;margin-bottom:12px">
+      <div class="field-group">
+        <label>Items Sold (type to search, set qty &amp; add)</label>
+        <div class="typeahead-wrap" id="itemsSoldWrap">
+          <div class="typeahead-input-row">
+            <input type="text" id="itemsTypeahead" placeholder="Type item name…" autocomplete="off"
+              oninput="filterItemSuggestions(this.value)" onfocus="filterItemSuggestions(this.value)"
+              onkeydown="itemsTypeaheadKey(event)"/>
+            <input type="number" class="typeahead-qty" id="itemsTypeaheadQty" value="1" min="1" step="1" placeholder="Qty" title="Quantity"/>
+            <button class="typeahead-add-btn" onclick="addItemFromTypeahead()" title="Add item">＋ Add</button>
+          </div>
+          <div class="suggestion-panel" id="itemsSuggestions"></div>
+        </div>
+        <div class="materials-chips" id="itemsChips"></div>
+      </div>
+      <div class="field-group">
+        <label>Shipping Materials Used (type to search, set qty &amp; add)</label>
+        <div class="typeahead-wrap" id="materialsSoldWrap">
+          <div class="typeahead-input-row">
+            <input type="text" id="matsTypeahead" placeholder="Type material name…" autocomplete="off"
+              oninput="filterMatSuggestions(this.value)" onfocus="filterMatSuggestions(this.value)"
+              onkeydown="matsTypeaheadKey(event)"/>
+            <input type="number" class="typeahead-qty" id="matsTypeaheadQty" value="1" min="1" step="1" placeholder="Qty" title="Quantity"/>
+            <button class="typeahead-add-btn mat" onclick="addMatFromTypeahead()" title="Add material">＋ Add</button>
+          </div>
+          <div class="suggestion-panel mat-panel" id="matsSuggestions"></div>
+        </div>
+        <div class="materials-chips" id="materialsChips"></div>
+      </div>
+    </div>
+    <!-- Row 3: calculated totals -->
+    <div class="form-grid-4" style="margin-bottom:12px">
+      <div class="field-group"><label>Total Item Cost</label><div class="calc-field neutral" id="sItemCost">—</div></div>
+      <div class="field-group"><label>Materials Cost</label><div class="calc-field neutral" id="sMatCostDisplay">—</div></div>
+      <div class="field-group" style="grid-column:span 2"><label>&nbsp;</label><div style="font-size:.7rem;color:var(--text-faint);padding-top:10px;">Item cost is auto-calculated from your purchase records. Materials cost is summed from selected materials.</div></div>
+    </div>
+    <!-- SHIPPING -->
+    <div class="shipping-row">
+      <label class="checkbox-group">
+        <input type="checkbox" id="sShippingBuyerPaid" onchange="calcSale()" checked/>
+        <div class="cb-label-text"><strong>Buyer paid shipping</strong><br><span style="font-size:.67rem;color:var(--text-faint)">Uncheck if you (seller) paid — deducted from profit</span></div>
+      </label>
+      <div class="shipping-amount">
+        <label>Shipping cost (£)</label>
+        <input type="number" id="sShippingCost" placeholder="0.00" min="0" step="0.01" oninput="calcSale()" style="max-width:130px"/>
+      </div>
+    </div>
+    <!-- TRACKING -->
+    <div class="form-grid-4" style="margin-bottom:14px">
+      <div class="field-group">
+        <label>Carrier</label>
+        <input type="text" id="sCarrier" placeholder="e.g. Royal Mail" list="carrierSuggestions"/>
+        <datalist id="carrierSuggestions">
+          <option value="Royal Mail"><option value="DPD"><option value="Evri"><option value="Hermes">
+          <option value="DHL"><option value="FedEx"><option value="UPS"><option value="ParcelForce">
+          <option value="Yodel"><option value="Amazon Logistics"><option value="Collect+">
+          <option value="AnPost"><option value="TNT"><option value="Whistl">
+        </datalist>
+      </div>
+      <div class="field-group">
+        <label>Tracking Number</label>
+        <input type="text" id="sTrackingNum" placeholder="e.g. JD123456785GB"/>
+      </div>
+      <div class="field-group">
+        <label>Shipment Status</label>
+        <select id="sShipStatus">
+          <option value="pending">⏳ Pending</option>
+          <option value="dispatched">📦 Dispatched</option>
+          <option value="transit">🚚 In Transit</option>
+          <option value="delivered">✅ Delivered</option>
+          <option value="issue">⚠️ Issue / Exception</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Dispatch Date</label>
+        <input type="date" id="sDispatchDate"/>
+      </div>
+    </div>
+    <!-- PROFIT PREVIEW -->
+    <div class="profit-preview">
+      <div class="pp-item hl"><span>Sold Price</span><span id="ppRevenue">£—</span></div>
+      <div class="pp-div">−</div>
+      <div class="pp-item"><span>Item Cost</span><span id="ppCost">£—</span></div>
+      <div class="pp-div" id="ppMatSign" style="display:none">−</div>
+      <div class="pp-item" id="ppMatBlock" style="display:none"><span>Materials</span><span id="ppMat">£—</span></div>
+      <div class="pp-div" id="ppShipSign" style="display:none">−</div>
+      <div class="pp-item" id="ppShipBlock" style="display:none"><span>Shipping</span><span id="ppShip">£—</span></div>
+      <div class="pp-div">=</div>
+      <div class="pp-net"><span>Net Profit</span><div class="net-val zero" id="ppNet">£—</div></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-pink" onclick="addSale()">＋ Record Sale</button>
+      <button class="btn btn-teal" id="sUpdateBtn" onclick="updateSale()" disabled>✎ Update</button>
+      <button class="btn btn-danger" id="sDeleteBtn" onclick="deleteSale()" disabled>✕ Delete</button>
+      <button class="btn btn-outline" onclick="clearSaleForm()">Clear</button>
+      <div class="edit-indicator" id="sEditIndicator"><span>✎</span><span id="sEditIndicatorText">Editing —</span></div>
+    </div>
+  </div>
+  <div class="table-panel">
+    <div class="table-header">
+      <div class="panel-title teal" style="margin-bottom:0">Sales Log</div>
+      <div class="search-wrap"><span class="search-icon">🔍</span><input type="text" id="sSearchInput" placeholder="Search..." oninput="renderSalesTable()"/></div>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr>
+        <th onclick="sSortBy('date')">Date</th><th onclick="sSortBy('platform')">Platform</th>
+        <th onclick="sSortBy('orderNum')">Order #</th><th>Items Sold</th>
+        <th onclick="sSortBy('soldPrice')">Sold Price</th>
+        <th onclick="sSortBy('itemCost')">Item Cost</th>
+        <th>Materials</th><th>Shipping</th><th onclick="sSortBy('netProfit')">Net Profit</th><th>Actions</th>
+      </tr></thead>
+      <tbody id="sTableBody"><tr><td colspan="10"><div class="empty-state"><div class="big-icon">💰</div><p>No sales yet.</p></div></td></tr></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ SHIPPING MATERIALS ══════════════════════════ -->
+<div id="tab-materials" class="tab-panel">
+  <div class="stats-row stats-4">
+    <div class="stat-card"><div class="stat-label">Total Entries</div><div class="stat-value" id="mStatEntries">0</div></div>
+    <div class="stat-card"><div class="stat-label">Total Quantity</div><div class="stat-value" id="mStatQty">0</div></div>
+    <div class="stat-card"><div class="stat-label">Total Spent</div><div class="stat-value" id="mStatTotal">£0</div></div>
+    <div class="stat-card"><div class="stat-label">Unique Materials</div><div class="stat-value" id="mStatItems">0</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title orange">Shipping Material Entry</div>
+    <div class="form-grid">
+      <div class="field-group"><label>Date of Purchase</label><input type="date" id="mDate"/></div>
+      <div class="field-group"><label>Material Name</label><input type="text" id="mItem" placeholder="e.g. Bubble Wrap" list="matSuggestions"/><datalist id="matSuggestions"></datalist></div>
+      <div class="field-group"><label>Quantity</label><input type="number" id="mQty" placeholder="100" min="0" step="1" oninput="calcMatAvg()"/></div>
+      <div class="field-group"><label>Price (£)</label><input type="number" id="mPrice" placeholder="5.00" min="0" step="0.01" oninput="calcMatAvg()"/></div>
+      <div class="field-group"><label>Place of Purchase</label><input type="text" id="mPlace" placeholder="e.g. Amazon"/></div>
+      <div class="field-group"><label>Seller Name</label><input type="text" id="mSeller" placeholder="e.g. Supplier Co."/></div>
+    </div>
+    <div class="avg-display" id="mAvgDisplay"></div>
+    <div class="form-actions">
+      <button class="btn btn-orange" onclick="addMaterial()">＋ Add Material</button>
+      <button class="btn btn-teal" id="mUpdateBtn" onclick="updateMaterial()" disabled>✎ Update</button>
+      <button class="btn btn-danger" id="mDeleteBtn" onclick="deleteMaterial()" disabled>✕ Delete</button>
+      <button class="btn btn-outline" onclick="clearMatForm()">Clear</button>
+      <div class="edit-indicator" id="mEditIndicator"><span>✎</span><span id="mEditIndicatorText">Editing —</span></div>
+    </div>
+  </div>
+  <div class="table-panel">
+    <div class="table-header">
+      <div class="panel-title orange" style="margin-bottom:0">Shipping Materials</div>
+      <div class="search-wrap"><span class="search-icon">🔍</span><input type="text" id="mSearchInput" placeholder="Search..." oninput="renderMatTable()"/></div>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr>
+        <th onclick="mSortBy('date')">Date</th><th onclick="mSortBy('item')">Material</th>
+        <th onclick="mSortBy('qty')">Qty</th><th onclick="mSortBy('price')">Price</th>
+        <th>Avg/Unit</th><th onclick="mSortBy('place')">Place</th><th onclick="mSortBy('seller')">Seller</th><th>Actions</th>
+      </tr></thead>
+      <tbody id="mTableBody"><tr><td colspan="8"><div class="empty-state"><div class="big-icon">📦</div><p>No materials yet.</p></div></td></tr></tbody>
+    </table></div>
+  </div>
+  <div class="summary-panel" id="matSummaryPanel" style="display:none">
+    <div class="table-header"><div class="panel-title orange" style="margin-bottom:0">Material Summary — Aggregated</div></div>
+    <div class="summary-grid" id="matSummaryGrid"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ STOCK TRACKER ══════════════════════════ -->
+<div id="tab-stock" class="tab-panel">
+  <div class="panel" style="margin-bottom:22px">
+    <div class="panel-title teal">Product Stock Overview</div>
+    <p style="font-size:.75rem;color:var(--text-dim);margin-bottom:18px;line-height:1.6;">
+      Stock levels are calculated from purchases minus recorded sales. Use <strong style="color:var(--accent4)">Adjust</strong> on any card to correct the count to match your physical stock — this creates an adjustment record without affecting purchase history or average prices.
+    </p>
+    <div class="stock-grid" id="stockGrid"><p style="color:var(--text-faint);font-size:.8rem;">Add purchases and record sales to see stock levels here.</p></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title orange">Materials Stock Overview</div>
+    <p style="font-size:.75rem;color:var(--text-dim);margin-bottom:18px;line-height:1.6;">
+      Remaining shipping materials after deducting quantities used across all sales.
+    </p>
+    <div class="stock-grid" id="matStockGrid"><p style="color:var(--text-faint);font-size:.8rem;">Add shipping materials and record sales to see levels here.</p></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ SHIPMENTS ══════════════════════════ -->
+<div id="tab-shipments" class="tab-panel">
+  <div class="stats-row shipment-stats">
+    <div class="stat-card"><div class="stat-label">Total Orders</div><div class="stat-value" id="shStatTotal">0</div></div>
+    <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-value" id="shStatPending">0</div></div>
+    <div class="stat-card"><div class="stat-label">Dispatched</div><div class="stat-value" id="shStatDispatched">0</div></div>
+    <div class="stat-card"><div class="stat-label">In Transit</div><div class="stat-value" id="shStatTransit">0</div></div>
+    <div class="stat-card"><div class="stat-label">Delivered</div><div class="stat-value" id="shStatDelivered">0</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title teal" style="margin-bottom:14px">Shipment Tracker</div>
+    <p style="font-size:.74rem;color:var(--text-dim);margin-bottom:18px;line-height:1.6">
+      All shipments are pulled from your Sales records. Update carrier, tracking number, and status directly on each card. Click a tracking number to copy it.
+    </p>
+    <!-- Filter bar -->
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px;">
+      <div class="search-wrap" style="flex:1;min-width:180px;max-width:280px;">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="shSearchInput" placeholder="Search order, tracking, carrier…" oninput="renderShipments()" style="width:100%;padding-left:32px;"/>
+      </div>
+      <select id="shFilterStatus" onchange="renderShipments()" style="width:auto;padding:9px 13px;">
+        <option value="">All statuses</option>
+        <option value="pending">⏳ Pending</option>
+        <option value="dispatched">📦 Dispatched</option>
+        <option value="transit">🚚 In Transit</option>
+        <option value="delivered">✅ Delivered</option>
+        <option value="issue">⚠️ Issue</option>
+      </select>
+      <button class="btn btn-outline" onclick="renderShipments()">↻ Refresh</button>
+    </div>
+    <div id="shipmentsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;">
+      <p style="color:var(--text-faint);font-size:.8rem">No sales recorded yet. Add sales to see shipments here.</p>
+    </div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<script>
+// ═══════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════
+const LS_P='pl_entries', LS_S='pl_sales', LS_M='pl_materials', LS_ADJ='pl_adjustments';
+let entries=[], sales=[], materials=[], adjustments=[];
+let nextId=1, nextSId=1, nextMId=1, nextAId=1;
+
+let sortField='date', sortDir=1, selectedId=null;
+let sSortField='date', sSortDir=1, sSelectedId=null;
+let mSortField='date', mSortDir=1, mSelectedId=null;
+
+// selected materials for current sale form: [{matItem, qty, avgCost}]
+let selectedMaterials=[];
+// selected items for current sale form: [{itemName, qty, avgCost}]
+let selectedItems=[];
+
+// ═══════════════════════════════════════════
+//  TABS
+// ═══════════════════════════════════════════
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+  if(name==='sales'){populateSaleItemDropdown();buildMaterialsDropdown();}
+  if(name==='stock'){renderStock();}
+  if(name==='materials'){renderMatTable();renderMatStats();renderMatSummary();}
+  if(name==='shipments'){renderShipments();}
+}
+
+// ═══════════════════════════════════════════
+//  PERSISTENCE
+// ═══════════════════════════════════════════
+function save(){
+  try{
+    localStorage.setItem(LS_P,JSON.stringify(entries));
+    localStorage.setItem(LS_S,JSON.stringify(sales));
+    localStorage.setItem(LS_M,JSON.stringify(materials));
+    localStorage.setItem(LS_ADJ,JSON.stringify(adjustments));
+    updateStorageInfo();
+  }catch(e){toast('Save failed: '+e.message,'error');}
+}
+function loadSaved(){
+  try{
+    const rp=localStorage.getItem(LS_P); if(rp){const p=JSON.parse(rp);if(Array.isArray(p))entries=p.map(e=>({...e,id:nextId++}));}
+    const rs=localStorage.getItem(LS_S); if(rs){const s=JSON.parse(rs);if(Array.isArray(s))sales=s.map(s=>({...s,id:nextSId++}));}
+    const rm=localStorage.getItem(LS_M); if(rm){const m=JSON.parse(rm);if(Array.isArray(m))materials=m.map(m=>({...m,id:nextMId++}));}
+    const ra=localStorage.getItem(LS_ADJ); if(ra){const a=JSON.parse(ra);if(Array.isArray(a))adjustments=a.map(a=>({...a,id:nextAId++}));}
+  }catch(e){toast('Restore error','error');}
+  renderAll();renderSalesAll();renderMatTable();renderMatStats();renderMatSummary();
+  updateSuggestions();updateMatSuggestions();updateStorageInfo();
+}
+function updateStorageInfo(){
+  const el=document.getElementById('storageInfo'), st=document.getElementById('storageStatus');
+  const total=entries.length+sales.length+materials.length;
+  if(!total){el.textContent='No data yet';st.textContent='Ready';return;}
+  const kb=((new Blob([localStorage.getItem(LS_P)||'',localStorage.getItem(LS_S)||'',localStorage.getItem(LS_M)||'']).size)/1024).toFixed(1);
+  const t=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  el.innerHTML=`<span>${entries.length}</span> purchases · <span>${sales.length}</span> sales · <span>${materials.length}</span> materials · <span>${kb}KB</span> · <span>${t}</span>`;
+  st.textContent=`${total} records`;
+}
+function clearAllData(){
+  if(!confirm('Delete ALL data? This cannot be undone.'))return;
+  entries=[];sales=[];materials=[];adjustments=[];
+  [LS_P,LS_S,LS_M,LS_ADJ].forEach(k=>localStorage.removeItem(k));
+  clearForm();clearSaleForm();clearMatForm();
+  renderAll();renderSalesAll();renderMatTable();renderMatStats();renderMatSummary();renderStock();
+  updateStorageInfo();toast('All data cleared.','info');
+}
+
+// ═══════════════════════════════════════════
+//  PURCHASE HELPERS
+// ═══════════════════════════════════════════
+function getAvgForItem(name){
+  const k=name.toLowerCase(); let tq=0,tp=0;
+  entries.forEach(e=>{if(e.item.toLowerCase()===k){tq+=e.qty;tp+=e.price;}});
+  return tq>0?tp/tq:null;
+}
+function getAvgForMaterial(name){
+  const k=name.toLowerCase(); let tq=0,tp=0;
+  materials.forEach(m=>{if(m.item.toLowerCase()===k){tq+=m.qty;tp+=m.price;}});
+  return tq>0?tp/tq:null;
+}
+
+// ═══════════════════════════════════════════
+//  PURCHASE FORM
+// ═══════════════════════════════════════════
+function getFormData(){return{date:document.getElementById('fDate').value,item:document.getElementById('fItem').value.trim(),qty:parseFloat(document.getElementById('fQty').value)||0,price:parseFloat(document.getElementById('fPrice').value)||0,place:document.getElementById('fPlace').value.trim(),seller:document.getElementById('fSeller').value.trim()};}
+function addEntry(){const f=getFormData();if(!f.item){toast('Item name required.','error');return;}entries.push({id:nextId++,...f});save();clearForm();renderAll();updateSuggestions();renderStock();toast('Entry added.','success');}
+function updateEntry(){if(!selectedId)return;const f=getFormData();if(!f.item){toast('Item name required.','error');return;}const i=entries.findIndex(e=>e.id===selectedId);if(i<0)return;entries[i]={...entries[i],...f};save();clearForm();renderAll();updateSuggestions();renderStock();toast('Entry updated.','success');}
+function deleteEntry(){if(!selectedId)return;if(!confirm('Delete this entry?'))return;entries=entries.filter(e=>e.id!==selectedId);save();clearForm();renderAll();renderStock();toast('Deleted.','success');}
+function deleteDirect(id){if(!confirm('Delete?'))return;entries=entries.filter(e=>e.id!==id);if(selectedId===id)clearForm();save();renderAll();renderStock();toast('Deleted.','success');}
+function selectRow(id){selectedId=id;const e=entries.find(e=>e.id===id);if(!e)return;document.getElementById('fDate').value=e.date;document.getElementById('fItem').value=e.item;document.getElementById('fQty').value=e.qty;document.getElementById('fPrice').value=e.price;document.getElementById('fPlace').value=e.place;document.getElementById('fSeller').value=e.seller;calcAvg();document.getElementById('updateBtn').disabled=false;document.getElementById('deleteBtn').disabled=false;document.getElementById('editIndicator').classList.add('visible');document.getElementById('editIndicatorText').textContent='Editing: '+e.item;renderTable();}
+function clearForm(){['fDate','fItem','fQty','fPrice','fPlace','fSeller'].forEach(id=>document.getElementById(id).value='');document.getElementById('avgDisplay').textContent='';selectedId=null;document.getElementById('updateBtn').disabled=true;document.getElementById('deleteBtn').disabled=true;document.getElementById('editIndicator').classList.remove('visible');renderTable();}
+function calcAvg(){const q=parseFloat(document.getElementById('fQty').value)||0,p=parseFloat(document.getElementById('fPrice').value)||0;document.getElementById('avgDisplay').textContent=(q>0&&p>0)?`≈ £${(p/q).toFixed(2)} per item`:''}
+
+// ═══════════════════════════════════════════
+//  MATERIALS FORM
+// ═══════════════════════════════════════════
+function getMatFormData(){return{date:document.getElementById('mDate').value,item:document.getElementById('mItem').value.trim(),qty:parseFloat(document.getElementById('mQty').value)||0,price:parseFloat(document.getElementById('mPrice').value)||0,place:document.getElementById('mPlace').value.trim(),seller:document.getElementById('mSeller').value.trim()};}
+function addMaterial(){const f=getMatFormData();if(!f.item){toast('Material name required.','error');return;}materials.push({id:nextMId++,...f});save();clearMatForm();renderMatTable();renderMatStats();renderMatSummary();updateMatSuggestions();renderStock();toast('Material added.','success');}
+function updateMaterial(){if(!mSelectedId)return;const f=getMatFormData();if(!f.item){toast('Material name required.','error');return;}const i=materials.findIndex(m=>m.id===mSelectedId);if(i<0)return;materials[i]={...materials[i],...f};save();clearMatForm();renderMatTable();renderMatStats();renderMatSummary();updateMatSuggestions();renderStock();toast('Material updated.','success');}
+function deleteMaterial(){if(!mSelectedId)return;if(!confirm('Delete this material entry?'))return;materials=materials.filter(m=>m.id!==mSelectedId);save();clearMatForm();renderMatTable();renderMatStats();renderMatSummary();renderStock();toast('Deleted.','success');}
+function deleteMatDirect(id){if(!confirm('Delete?'))return;materials=materials.filter(m=>m.id!==id);if(mSelectedId===id)clearMatForm();save();renderMatTable();renderMatStats();renderMatSummary();renderStock();toast('Deleted.','success');}
+function selectMatRow(id){mSelectedId=id;const m=materials.find(m=>m.id===id);if(!m)return;document.getElementById('mDate').value=m.date;document.getElementById('mItem').value=m.item;document.getElementById('mQty').value=m.qty;document.getElementById('mPrice').value=m.price;document.getElementById('mPlace').value=m.place;document.getElementById('mSeller').value=m.seller;calcMatAvg();document.getElementById('mUpdateBtn').disabled=false;document.getElementById('mDeleteBtn').disabled=false;document.getElementById('mEditIndicator').classList.add('visible');document.getElementById('mEditIndicatorText').textContent='Editing: '+m.item;renderMatTable();}
+function clearMatForm(){['mDate','mItem','mQty','mPrice','mPlace','mSeller'].forEach(id=>document.getElementById(id).value='');document.getElementById('mAvgDisplay').textContent='';mSelectedId=null;document.getElementById('mUpdateBtn').disabled=true;document.getElementById('mDeleteBtn').disabled=true;document.getElementById('mEditIndicator').classList.remove('visible');renderMatTable();}
+function calcMatAvg(){const q=parseFloat(document.getElementById('mQty').value)||0,p=parseFloat(document.getElementById('mPrice').value)||0;document.getElementById('mAvgDisplay').textContent=(q>0&&p>0)?`≈ £${(p/q).toFixed(2)} per unit`:''}
+
+// ═══════════════════════════════════════════
+//  MATERIALS TYPEAHEAD (Sales form)
+// ═══════════════════════════════════════════
+let matsTypeaheadFocusIdx=-1;
+
+function filterMatSuggestions(q){
+  const panel=document.getElementById('matsSuggestions');
+  const names=[...new Set(materials.map(m=>m.item))].sort();
+  const filtered=q.trim()===''?names:names.filter(n=>n.toLowerCase().includes(q.toLowerCase()));
+  if(!filtered.length){
+    panel.innerHTML=`<div class="suggestion-empty">${materials.length?'No match — type a new name and click Add':'No materials yet. Add them in the Shipping Materials tab.'}</div>`;
+    panel.classList.add('open');matsTypeaheadFocusIdx=-1;return;
+  }
+  matsTypeaheadFocusIdx=-1;
+  panel.innerHTML=filtered.map((name,i)=>{
+    const avg=getAvgForMaterial(name);
+    const sel=selectedMaterials.find(s=>s.matItem===name);
+    return `<div class="suggestion-item mat" data-idx="${i}" data-name="${esc(name)}" onmousedown="selectMatSuggestion('${esc(name)}')">
+      <input type="checkbox" class="suggestion-item-check mat" ${sel?'checked':''} onclick="event.preventDefault()"/>
+      <div class="suggestion-item-info">
+        <div class="suggestion-item-name">${esc(name)}</div>
+        <div class="suggestion-item-sub">${avg!==null?'Avg: £'+avg.toFixed(4)+'/unit':''}</div>
+      </div>
+      ${sel?`<span class="suggestion-item-badge mat">×${sel.qty} added</span>`:''}
+    </div>`;
+  }).join('');
+  panel.classList.add('open');
+}
+
+function selectMatSuggestion(name){
+  document.getElementById('matsTypeahead').value=name;
+  document.getElementById('matsSuggestions').classList.remove('open');
+}
+
+function matsTypeaheadKey(e){
+  const panel=document.getElementById('matsSuggestions');
+  const items=panel.querySelectorAll('.suggestion-item');
+  if(e.key==='ArrowDown'){e.preventDefault();matsTypeaheadFocusIdx=Math.min(matsTypeaheadFocusIdx+1,items.length-1);highlightMatSuggestion(items);}
+  else if(e.key==='ArrowUp'){e.preventDefault();matsTypeaheadFocusIdx=Math.max(matsTypeaheadFocusIdx-1,-1);highlightMatSuggestion(items);}
+  else if(e.key==='Enter'){e.preventDefault();if(matsTypeaheadFocusIdx>=0&&items[matsTypeaheadFocusIdx]){const n=items[matsTypeaheadFocusIdx].dataset.name;selectMatSuggestion(n);}else addMatFromTypeahead();}
+  else if(e.key==='Escape'){panel.classList.remove('open');}
+}
+function highlightMatSuggestion(items){items.forEach((el,i)=>el.classList.toggle('focused',i===matsTypeaheadFocusIdx));}
+
+function addMatFromTypeahead(){
+  const name=document.getElementById('matsTypeahead').value.trim();
+  if(!name){toast('Enter a material name.','error');return;}
+  const qty=parseFloat(document.getElementById('matsTypeaheadQty').value)||1;
+  const avg=getAvgForMaterial(name)||0;
+  const idx=selectedMaterials.findIndex(s=>s.matItem===name);
+  if(idx>=0){selectedMaterials[idx].qty+=qty;selectedMaterials[idx].avgCost=avg;}
+  else selectedMaterials.push({matItem:name,qty,avgCost:avg});
+  document.getElementById('matsTypeahead').value='';
+  document.getElementById('matsTypeaheadQty').value=1;
+  document.getElementById('matsSuggestions').classList.remove('open');
+  renderMaterialChips();calcSale();
+  toast(`Added: ${name} ×${qty}`,'info');
+}
+
+document.addEventListener('click',e=>{
+  const iWrap=document.getElementById('itemsSoldWrap');
+  if(iWrap&&!iWrap.contains(e.target))document.getElementById('itemsSuggestions')?.classList.remove('open');
+  const mWrap=document.getElementById('materialsSoldWrap');
+  if(mWrap&&!mWrap.contains(e.target))document.getElementById('matsSuggestions')?.classList.remove('open');
+});
+
+function toggleMaterial(){}// legacy stub — no longer used
+function toggleMaterialsDropdown(){}// legacy stub
+function buildMaterialsDropdown(){}// legacy stub
+
+function renderMaterialChips(){
+  const el=document.getElementById('materialsChips');
+  if(!selectedMaterials.length){el.innerHTML='';return;}
+  el.innerHTML=selectedMaterials.map(s=>`
+    <div class="material-chip">
+      ${esc(s.matItem)} ×${s.qty} ${s.avgCost>0?'(£'+(s.avgCost*s.qty).toFixed(2)+')':''}
+      <button onclick="removeMaterialChip('${esc(s.matItem)}')">×</button>
+    </div>`).join('');
+}
+
+function removeMaterialChip(name){
+  selectedMaterials=selectedMaterials.filter(s=>s.matItem!==name);
+  renderMaterialChips();calcSale();
+}
+
+function totalMaterialsCost(){
+  return selectedMaterials.reduce((sum,s)=>sum+(s.avgCost*s.qty),0);
+}
+
+function updateMaterialQty(name,val){
+  const qty=parseFloat(val)||1;
+  const avg=getAvgForMaterial(name)||0;
+  const idx=selectedMaterials.findIndex(s=>s.matItem===name);
+  if(idx>=0){selectedMaterials[idx].qty=qty;selectedMaterials[idx].avgCost=avg;}
+  calcSale();
+}
+
+// ═══════════════════════════════════════════
+//  ITEMS SOLD TYPEAHEAD
+// ═══════════════════════════════════════════
+let itemsTypeaheadFocusIdx=-1;
+
+function filterItemSuggestions(q){
+  const panel=document.getElementById('itemsSuggestions');
+  const names=[...new Set(entries.map(e=>e.item))].sort();
+  const filtered=q.trim()===''?names:names.filter(n=>n.toLowerCase().includes(q.toLowerCase()));
+  if(!filtered.length){
+    panel.innerHTML=`<div class="suggestion-empty">${entries.length?'No match — type a new name and click Add':'No purchase items yet. Add them in the Purchases tab.'}</div>`;
+    panel.classList.add('open');itemsTypeaheadFocusIdx=-1;return;
+  }
+  itemsTypeaheadFocusIdx=-1;
+  panel.innerHTML=filtered.map((name,i)=>{
+    const avg=getAvgForItem(name);
+    const sel=selectedItems.find(s=>s.itemName===name);
+    return `<div class="suggestion-item" data-idx="${i}" data-name="${esc(name)}" onmousedown="selectItemSuggestion('${esc(name)}')">
+      <input type="checkbox" class="suggestion-item-check" ${sel?'checked':''} onclick="event.preventDefault()"/>
+      <div class="suggestion-item-info">
+        <div class="suggestion-item-name">${esc(name)}</div>
+        <div class="suggestion-item-sub">${avg!==null?'Avg cost: £'+avg.toFixed(2)+'/item':''}</div>
+      </div>
+      ${sel?`<span class="suggestion-item-badge">×${sel.qty} added</span>`:''}
+    </div>`;
+  }).join('');
+  panel.classList.add('open');
+}
+
+function selectItemSuggestion(name){
+  document.getElementById('itemsTypeahead').value=name;
+  document.getElementById('itemsSuggestions').classList.remove('open');
+}
+
+function itemsTypeaheadKey(e){
+  const panel=document.getElementById('itemsSuggestions');
+  const items=panel.querySelectorAll('.suggestion-item');
+  if(e.key==='ArrowDown'){e.preventDefault();itemsTypeaheadFocusIdx=Math.min(itemsTypeaheadFocusIdx+1,items.length-1);highlightItemSuggestion(items);}
+  else if(e.key==='ArrowUp'){e.preventDefault();itemsTypeaheadFocusIdx=Math.max(itemsTypeaheadFocusIdx-1,-1);highlightItemSuggestion(items);}
+  else if(e.key==='Enter'){e.preventDefault();if(itemsTypeaheadFocusIdx>=0&&items[itemsTypeaheadFocusIdx]){const n=items[itemsTypeaheadFocusIdx].dataset.name;selectItemSuggestion(n);}else addItemFromTypeahead();}
+  else if(e.key==='Escape'){panel.classList.remove('open');}
+}
+function highlightItemSuggestion(items){items.forEach((el,i)=>el.classList.toggle('focused',i===itemsTypeaheadFocusIdx));}
+
+function addItemFromTypeahead(){
+  const name=document.getElementById('itemsTypeahead').value.trim();
+  if(!name){toast('Enter an item name.','error');return;}
+  const qty=parseFloat(document.getElementById('itemsTypeaheadQty').value)||1;
+  const avg=getAvgForItem(name)||0;
+  const idx=selectedItems.findIndex(s=>s.itemName===name);
+  if(idx>=0){selectedItems[idx].qty+=qty;selectedItems[idx].avgCost=avg;}
+  else selectedItems.push({itemName:name,qty,avgCost:avg});
+  document.getElementById('itemsTypeahead').value='';
+  document.getElementById('itemsTypeaheadQty').value=1;
+  document.getElementById('itemsSuggestions').classList.remove('open');
+  renderItemChips();calcSale();
+  toast(`Added: ${name} ×${qty}`,'info');
+}
+
+function buildItemsDropdown(){}// legacy stub
+function toggleItemsDropdown(){}// legacy stub
+function toggleItemSold(){}// legacy stub
+function updateItemSoldQty(){}// legacy stub
+
+function renderItemChips(){
+  const el=document.getElementById('itemsChips');
+  if(!selectedItems.length){el.innerHTML='';return;}
+  el.innerHTML=selectedItems.map(s=>{
+    const cost=s.avgCost*s.qty;
+    return `<div class="item-chip">${esc(s.itemName)} ×${s.qty}${cost>0?' (£'+cost.toFixed(2)+')':''}<button onclick="removeItemChip('${esc(s.itemName)}')">×</button></div>`;
+  }).join('');
+}
+
+function removeItemChip(name){
+  selectedItems=selectedItems.filter(s=>s.itemName!==name);
+  renderItemChips();calcSale();
+}
+
+function totalItemsCost(){
+  return selectedItems.reduce((sum,s)=>sum+(s.avgCost*s.qty),0);
+}
+function totalItemsQty(){
+  return selectedItems.reduce((sum,s)=>sum+s.qty,0);
+}
+
+// ═══════════════════════════════════════════
+//  SALE FORM
+// ═══════════════════════════════════════════
+function populateSaleItemDropdown(){buildItemsDropdown();}
+function onSaleItemChange(){calcSale();}
+
+function calcSale(){
+  const soldPrice=parseFloat(document.getElementById('sSoldPrice').value)||0;
+  const buyerPays=document.getElementById('sShippingBuyerPaid').checked;
+  const shipCost=parseFloat(document.getElementById('sShippingCost').value)||0;
+  const itemCost=totalItemsCost();
+  const matCost=totalMaterialsCost();
+
+  document.getElementById('sItemCost').textContent=itemCost>0?`£${itemCost.toFixed(2)}`:'—';
+  document.getElementById('sItemCost').className=itemCost>0?'calc-field neutral':'calc-field';
+  document.getElementById('sMatCostDisplay').textContent=matCost>0?`£${matCost.toFixed(2)}`:'—';
+  document.getElementById('sMatCostDisplay').className=matCost>0?'calc-field neutral':'calc-field';
+
+  document.getElementById('ppRevenue').textContent=soldPrice>0?`£${soldPrice.toFixed(2)}`:'£—';
+  document.getElementById('ppCost').textContent=itemCost>0?`£${itemCost.toFixed(2)}`:'£—';
+
+  const showMat=matCost>0;
+  document.getElementById('ppMatSign').style.display=showMat?'':'none';
+  document.getElementById('ppMatBlock').style.display=showMat?'':'none';
+  document.getElementById('ppMat').textContent=`£${matCost.toFixed(2)}`;
+
+  const showShip=!buyerPays&&shipCost>0;
+  document.getElementById('ppShipSign').style.display=showShip?'':'none';
+  document.getElementById('ppShipBlock').style.display=showShip?'':'none';
+  document.getElementById('ppShip').textContent=`£${shipCost.toFixed(2)}`;
+
+  if(soldPrice>0){
+    const net=soldPrice-itemCost-matCost-(buyerPays?0:shipCost);
+    const el=document.getElementById('ppNet');
+    el.textContent=(net>=0?'£':'-£')+Math.abs(net).toFixed(2);
+    el.className='net-val '+(net>0?'pos':net<0?'neg':'zero');
+  }else{
+    document.getElementById('ppNet').textContent='£—';
+    document.getElementById('ppNet').className='net-val zero';
+  }
+}
+
+function getSaleFormData(){
+  const soldPrice=parseFloat(document.getElementById('sSoldPrice').value)||0;
+  const buyerPays=document.getElementById('sShippingBuyerPaid').checked;
+  const shipCost=parseFloat(document.getElementById('sShippingCost').value)||0;
+  const itemCost=totalItemsCost();
+  const matCost=totalMaterialsCost();
+  const net=soldPrice-itemCost-matCost-(buyerPays?0:shipCost);
+  return{
+    date:document.getElementById('sDate').value,
+    platform:document.getElementById('sPlatform').value.trim(),
+    orderNum:document.getElementById('sOrderNum').value.trim(),
+    itemsSold:JSON.parse(JSON.stringify(selectedItems)),
+    soldPrice,itemCost,
+    materialsUsed:JSON.parse(JSON.stringify(selectedMaterials)),materialsCost:matCost,
+    buyerPaid:buyerPays,shippingCost:shipCost,netProfit:net,
+    carrier:document.getElementById('sCarrier').value.trim(),
+    trackingNum:document.getElementById('sTrackingNum').value.trim(),
+    shipStatus:document.getElementById('sShipStatus').value,
+    dispatchDate:document.getElementById('sDispatchDate').value,
+    // legacy compat
+    item:selectedItems.map(s=>s.itemName).join(', '),
+    qty:totalItemsQty(),avgCost:0
+  };
+}
+
+function addSale(){
+  const f=getSaleFormData();
+  if(!f.itemsSold.length){toast('Select at least one item sold.','error');return;}
+  if(!f.soldPrice){toast('Sold price required.','error');return;}
+  sales.push({id:nextSId++,...f});
+  save();clearSaleForm();renderSalesAll();renderStock();
+  toast('Sale recorded.','success');
+}
+function updateSale(){
+  if(!sSelectedId)return;
+  const f=getSaleFormData();
+  if(!f.itemsSold.length){toast('Select at least one item.','error');return;}
+  const i=sales.findIndex(s=>s.id===sSelectedId);if(i<0)return;
+  sales[i]={...sales[i],...f};
+  save();clearSaleForm();renderSalesAll();renderStock();
+  toast('Sale updated.','success');
+}
+function deleteSale(){if(!sSelectedId)return;if(!confirm('Delete this sale?'))return;sales=sales.filter(s=>s.id!==sSelectedId);save();clearSaleForm();renderSalesAll();renderStock();toast('Sale deleted.','success');}
+function deleteSaleDirect(id){if(!confirm('Delete?'))return;sales=sales.filter(s=>s.id!==id);if(sSelectedId===id)clearSaleForm();save();renderSalesAll();renderStock();toast('Sale deleted.','success');}
+
+function selectSaleRow(id){
+  sSelectedId=id;
+  const s=sales.find(s=>s.id===id);if(!s)return;
+  document.getElementById('sDate').value=s.date||'';
+  document.getElementById('sPlatform').value=s.platform||'';
+  document.getElementById('sOrderNum').value=s.orderNum||'';
+  document.getElementById('sSoldPrice').value=s.soldPrice;
+  document.getElementById('sShippingBuyerPaid').checked=s.buyerPaid;
+  document.getElementById('sShippingCost').value=s.shippingCost;
+  document.getElementById('sCarrier').value=s.carrier||'';
+  document.getElementById('sTrackingNum').value=s.trackingNum||'';
+  document.getElementById('sShipStatus').value=s.shipStatus||'pending';
+  document.getElementById('sDispatchDate').value=s.dispatchDate||'';
+  selectedItems=s.itemsSold?JSON.parse(JSON.stringify(s.itemsSold)):[];
+  selectedMaterials=s.materialsUsed?JSON.parse(JSON.stringify(s.materialsUsed)):[];
+  renderItemChips();renderMaterialChips();calcSale();
+  document.getElementById('sUpdateBtn').disabled=false;
+  document.getElementById('sDeleteBtn').disabled=false;
+  document.getElementById('sEditIndicator').classList.add('visible');
+  document.getElementById('sEditIndicatorText').textContent='Editing sale #'+(s.orderNum||s.id);
+  renderSalesTable();
+}
+
+function clearSaleForm(){
+  ['sDate','sPlatform','sOrderNum','sSoldPrice','sShippingCost','sCarrier','sTrackingNum','sDispatchDate'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('sShippingBuyerPaid').checked=true;
+  document.getElementById('sShipStatus').value='pending';
+  // clear typeahead inputs
+  const it=document.getElementById('itemsTypeahead');if(it)it.value='';
+  const mt=document.getElementById('matsTypeahead');if(mt)mt.value='';
+  const iq=document.getElementById('itemsTypeaheadQty');if(iq)iq.value=1;
+  const mq=document.getElementById('matsTypeaheadQty');if(mq)mq.value=1;
+  document.getElementById('itemsSuggestions')?.classList.remove('open');
+  document.getElementById('matsSuggestions')?.classList.remove('open');
+  selectedItems=[];selectedMaterials=[];
+  renderItemChips();renderMaterialChips();
+  ['sItemCost','sMatCostDisplay'].forEach(id=>{document.getElementById(id).textContent='—';document.getElementById(id).className='calc-field';});
+  ['ppRevenue','ppCost','ppNet'].forEach(id=>document.getElementById(id).textContent='£—');
+  document.getElementById('ppNet').className='net-val zero';
+  ['ppMatSign','ppMatBlock','ppShipSign','ppShipBlock'].forEach(id=>document.getElementById(id).style.display='none');
+  sSelectedId=null;
+  document.getElementById('sUpdateBtn').disabled=true;
+  document.getElementById('sDeleteBtn').disabled=true;
+  document.getElementById('sEditIndicator').classList.remove('visible');
+  renderSalesTable();
+}
+
+// ═══════════════════════════════════════════
+//  STOCK ADJUSTMENT
+// ═══════════════════════════════════════════
+function toggleAdjPanel(itemKey,type){
+  const el=document.getElementById('adj_'+type+'_'+itemKey);
+  if(el)el.classList.toggle('open');
+}
+
+function applyAdjustment(itemKey,type){
+  const newQtyEl=document.getElementById('adjQty_'+type+'_'+itemKey);
+  const noteEl=document.getElementById('adjNote_'+type+'_'+itemKey);
+  const newQty=parseFloat(newQtyEl?.value);
+  if(isNaN(newQty)||newQty<0){toast('Enter a valid quantity.','error');return;}
+  const note=noteEl?.value.trim()||'Manual adjustment';
+  // Calculate current stock to find the delta
+  let currentStock=0;
+  if(type==='product'){
+    const purchased=entries.filter(e=>e.item.toLowerCase()===itemKey).reduce((s,e)=>s+e.qty,0);
+    const sold=sales.filter(s=>s.itemsSold?s.itemsSold.some(i=>i.itemName.toLowerCase()===itemKey):s.item?.toLowerCase()===itemKey).reduce((s,r)=>s+(s.itemsSold?s.itemsSold.filter(i=>i.itemName.toLowerCase()===itemKey).reduce((a,i)=>a+i.qty,0):r.qty),0);
+    const prevAdj=adjustments.filter(a=>a.itemKey===itemKey&&a.atype==='product').reduce((s,a)=>s+a.delta,0);
+    currentStock=purchased-sold+prevAdj;
+  }else{
+    const purchased=materials.filter(m=>m.item.toLowerCase()===itemKey).reduce((s,m)=>s+m.qty,0);
+    let used=0;sales.forEach(sale=>{if(sale.materialsUsed)sale.materialsUsed.forEach(mu=>{if(mu.matItem.toLowerCase()===itemKey)used+=mu.qty;});});
+    const prevAdj=adjustments.filter(a=>a.itemKey===itemKey&&a.atype==='material').reduce((s,a)=>s+a.delta,0);
+    currentStock=purchased-used+prevAdj;
+  }
+  const delta=newQty-currentStock;
+  adjustments.push({id:nextAId++,itemKey,atype:type,delta,note,date:new Date().toISOString().slice(0,10),prevStock:currentStock,newStock:newQty});
+  save();renderStock();
+  toast(`Stock for "${itemKey}" adjusted to ${newQty} (${delta>=0?'+':''}${delta}).`,'success');
+}
+
+function getStockForItem(name){
+  const k=name.toLowerCase();
+  const purchased=entries.filter(e=>e.item.toLowerCase()===k).reduce((s,e)=>s+e.qty,0);
+  let sold=0;
+  sales.forEach(sale=>{
+    if(sale.itemsSold){
+      sale.itemsSold.forEach(i=>{if(i.itemName.toLowerCase()===k)sold+=i.qty;});
+    }else if(sale.item&&sale.item.toLowerCase()===k){
+      sold+=sale.qty||0;
+    }
+  });
+  const adj=adjustments.filter(a=>a.itemKey===k&&a.atype==='product').reduce((s,a)=>s+a.delta,0);
+  return{purchased,sold,adj,left:purchased-sold+adj};
+}
+
+function getStockForMaterial(name){
+  const k=name.toLowerCase();
+  const purchased=materials.filter(m=>m.item.toLowerCase()===k).reduce((s,m)=>s+m.qty,0);
+  let used=0;sales.forEach(sale=>{if(sale.materialsUsed)sale.materialsUsed.forEach(mu=>{if(mu.matItem.toLowerCase()===k)used+=mu.qty;});});
+  const adj=adjustments.filter(a=>a.itemKey===k&&a.atype==='material').reduce((s,a)=>s+a.delta,0);
+  return{purchased,used,adj,left:purchased-used+adj};
+}
+
+// ═══════════════════════════════════════════
+//  RENDER — PURCHASES
+// ═══════════════════════════════════════════
+function renderAll(){renderTable();renderStats();renderSummary();}
+
+function renderTable(){
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  let rows=entries.filter(e=>!q||[e.item,e.place,e.seller,e.date].some(v=>String(v).toLowerCase().includes(q)));
+  rows.sort((a,b)=>typeof a[sortField]==='number'?sortDir*(a[sortField]-b[sortField]):sortDir*String(a[sortField]||'').localeCompare(String(b[sortField]||'')));
+  const tbody=document.getElementById('tableBody');
+  if(!rows.length){tbody.innerHTML=`<tr><td colspan="8"><div class="empty-state"><div class="big-icon">📋</div><p>${entries.length?'No results.':'No entries yet.'}</p></div></td></tr>`;return;}
+  tbody.innerHTML=rows.map(e=>{
+    const avg=e.qty>0?'£'+(e.price/e.qty).toFixed(2):'—';
+    const sel=e.id===selectedId?'selected':'';
+    return `<tr class="${sel}" onclick="selectRow(${e.id})">
+      <td class="date-cell td-mono">${e.date||'—'}</td><td style="font-weight:500">${esc(e.item)}</td>
+      <td class="td-mono">${e.qty}</td><td class="price-cell td-mono">£${e.price.toFixed(2)}</td>
+      <td class="avg-cell td-mono">${avg}</td><td>${esc(e.place)}</td><td>${esc(e.seller)}</td>
+      <td onclick="event.stopPropagation()"><div class="col-actions">
+        <button class="icon-btn icon-btn-edit" onclick="selectRow(${e.id})">✎</button>
+        <button class="icon-btn icon-btn-del" onclick="deleteDirect(${e.id})">✕</button>
+      </div></td></tr>`;
+  }).join('');
+}
+function renderStats(){
+  document.getElementById('statEntries').textContent=entries.length;
+  document.getElementById('statQty').textContent=entries.reduce((s,e)=>s+e.qty,0);
+  document.getElementById('statTotal').textContent='£'+entries.reduce((s,e)=>s+e.price,0).toFixed(2);
+  document.getElementById('statItems').textContent=new Set(entries.map(e=>e.item.toLowerCase())).size;
+}
+function renderSummary(){
+  const panel=document.getElementById('summaryPanel');
+  if(!entries.length){panel.style.display='none';return;}
+  const map={};entries.forEach(e=>{const k=e.item.toLowerCase();if(!map[k])map[k]={name:e.item,qty:0,price:0};map[k].qty+=e.qty;map[k].price+=e.price;});
+  const items=Object.values(map).sort((a,b)=>b.price-a.price);
+  panel.style.display='';
+  document.getElementById('summaryGrid').innerHTML=items.map(it=>`<div class="summary-item"><div class="summary-item-name">${esc(it.name)}</div><div class="summary-item-stats"><span>Qty:<span class="val">${it.qty}</span></span><span>Total:<span class="val">£${it.price.toFixed(2)}</span></span><span>Avg:<span class="val">£${it.qty>0?(it.price/it.qty).toFixed(2):0}/item</span></span></div></div>`).join('');
+}
+function sortBy(f){if(sortField===f)sortDir*=-1;else{sortField=f;sortDir=1;}renderTable();}
+function updateSuggestions(){document.getElementById('itemSuggestions').innerHTML=[...new Set(entries.map(e=>e.item))].map(n=>`<option value="${esc(n)}">`).join('');}
+
+// ═══════════════════════════════════════════
+//  RENDER — MATERIALS
+// ═══════════════════════════════════════════
+function renderMatTable(){
+  const q=document.getElementById('mSearchInput').value.toLowerCase();
+  let rows=materials.filter(m=>!q||[m.item,m.place,m.seller,m.date].some(v=>String(v).toLowerCase().includes(q)));
+  rows.sort((a,b)=>typeof a[mSortField]==='number'?mSortDir*(a[mSortField]-b[mSortField]):mSortDir*String(a[mSortField]||'').localeCompare(String(b[mSortField]||'')));
+  const tbody=document.getElementById('mTableBody');
+  if(!rows.length){tbody.innerHTML=`<tr><td colspan="8"><div class="empty-state"><div class="big-icon">📦</div><p>${materials.length?'No results.':'No materials yet.'}</p></div></td></tr>`;return;}
+  tbody.innerHTML=rows.map(m=>{
+    const avg=m.qty>0?'£'+(m.price/m.qty).toFixed(4):'—';
+    const sel=m.id===mSelectedId?'selected':'';
+    return `<tr class="${sel}" onclick="selectMatRow(${m.id})">
+      <td class="date-cell td-mono">${m.date||'—'}</td><td style="font-weight:500">${esc(m.item)}</td>
+      <td class="td-mono">${m.qty}</td><td class="price-cell td-mono">£${m.price.toFixed(2)}</td>
+      <td class="avg-cell td-mono">${avg}</td><td>${esc(m.place)}</td><td>${esc(m.seller)}</td>
+      <td onclick="event.stopPropagation()"><div class="col-actions">
+        <button class="icon-btn icon-btn-edit" onclick="selectMatRow(${m.id})">✎</button>
+        <button class="icon-btn icon-btn-del" onclick="deleteMatDirect(${m.id})">✕</button>
+      </div></td></tr>`;
+  }).join('');
+}
+function renderMatStats(){
+  document.getElementById('mStatEntries').textContent=materials.length;
+  document.getElementById('mStatQty').textContent=materials.reduce((s,m)=>s+m.qty,0);
+  document.getElementById('mStatTotal').textContent='£'+materials.reduce((s,m)=>s+m.price,0).toFixed(2);
+  document.getElementById('mStatItems').textContent=new Set(materials.map(m=>m.item.toLowerCase())).size;
+}
+function renderMatSummary(){
+  const panel=document.getElementById('matSummaryPanel');
+  if(!materials.length){panel.style.display='none';return;}
+  const map={};materials.forEach(m=>{const k=m.item.toLowerCase();if(!map[k])map[k]={name:m.item,qty:0,price:0};map[k].qty+=m.qty;map[k].price+=m.price;});
+  const items=Object.values(map).sort((a,b)=>b.price-a.price);
+  panel.style.display='';
+  document.getElementById('matSummaryGrid').innerHTML=items.map(it=>`<div class="summary-item"><div class="summary-item-name">${esc(it.name)}</div><div class="summary-item-stats"><span>Qty:<span class="val">${it.qty}</span></span><span>Total:<span class="val">£${it.price.toFixed(2)}</span></span><span>Avg:<span class="val">£${it.qty>0?(it.price/it.qty).toFixed(4):0}/unit</span></span></div></div>`).join('');
+}
+function mSortBy(f){if(mSortField===f)mSortDir*=-1;else{mSortField=f;mSortDir=1;}renderMatTable();}
+function updateMatSuggestions(){document.getElementById('matSuggestions').innerHTML=[...new Set(materials.map(m=>m.item))].map(n=>`<option value="${esc(n)}">`).join('');}
+
+// ═══════════════════════════════════════════
+//  RENDER — SALES
+// ═══════════════════════════════════════════
+function renderSalesAll(){renderSalesTable();renderSalesStats();}
+
+function renderSalesTable(){
+  const q=document.getElementById('sSearchInput').value.toLowerCase();
+  let rows=sales.filter(s=>!q||[s.item,s.date,s.platform||'',s.orderNum||''].some(v=>String(v).toLowerCase().includes(q)));
+  rows.sort((a,b)=>typeof a[sSortField]==='number'?sSortDir*(a[sSortField]-b[sSortField]):sSortDir*String(a[sSortField]||'').localeCompare(String(b[sSortField]||'')));
+  const tbody=document.getElementById('sTableBody');
+  if(!rows.length){tbody.innerHTML=`<tr><td colspan="10"><div class="empty-state"><div class="big-icon">💰</div><p>${sales.length?'No results.':'No sales yet.'}</p></div></td></tr>`;return;}
+  tbody.innerHTML=rows.map(s=>{
+    const sel=s.id===sSelectedId?'selected':'';
+    const netCls=s.netProfit>0?'profit-pos':s.netProfit<0?'profit-neg':'';
+    const netStr=(s.netProfit>=0?'£':'-£')+Math.abs(s.netProfit).toFixed(2);
+    const shipTxt=s.buyerPaid?`<span style="color:var(--accent2);font-size:.7rem">Buyer${s.shippingCost>0?' £'+s.shippingCost.toFixed(2):''}</span>`:(s.shippingCost>0?`<span style="color:var(--warning)">You £${s.shippingCost.toFixed(2)}</span>`:'—');
+    const matTxt=s.materialsUsed&&s.materialsUsed.length?`<span style="color:var(--accent4);font-size:.7rem">${s.materialsUsed.map(m=>m.matItem+'×'+m.qty).join(', ')}<br>£${(s.materialsCost||0).toFixed(2)}</span>`:'—';
+    const itemsTxt=s.itemsSold&&s.itemsSold.length?s.itemsSold.map(i=>`${esc(i.itemName)} ×${i.qty}`).join('<br>'):esc(s.item||'—');
+    const platformTxt=s.platform?`<span style="color:var(--accent2)">${esc(s.platform)}</span>`:'—';
+    const orderTxt=s.orderNum?`<span style="font-size:.72rem;color:var(--text-dim)">${esc(s.orderNum)}</span>`:'—';
+    return `<tr class="${sel}" onclick="selectSaleRow(${s.id})">
+      <td class="date-cell td-mono">${s.date||'—'}</td>
+      <td>${platformTxt}</td>
+      <td class="td-mono">${orderTxt}</td>
+      <td style="font-size:.76rem">${itemsTxt}</td>
+      <td class="price-cell td-mono">£${s.soldPrice.toFixed(2)}</td>
+      <td class="td-mono" style="color:var(--warning)">£${s.itemCost.toFixed(2)}</td>
+      <td>${matTxt}</td><td>${shipTxt}</td>
+      <td class="td-mono ${netCls}">${netStr}</td>
+      <td onclick="event.stopPropagation()"><div class="col-actions">
+        <button class="icon-btn icon-btn-edit" onclick="selectSaleRow(${s.id})">✎</button>
+        <button class="icon-btn icon-btn-del" onclick="deleteSaleDirect(${s.id})">✕</button>
+      </div></td></tr>`;
+  }).join('');
+}
+
+function renderSalesStats(){
+  const rev=sales.reduce((s,r)=>s+r.soldPrice,0);
+  const cost=sales.reduce((s,r)=>s+r.itemCost,0);
+  const mat=sales.reduce((s,r)=>s+(r.materialsCost||0),0);
+  const profit=sales.reduce((s,r)=>s+r.netProfit,0);
+  const qty=sales.reduce((s,r)=>s+r.qty,0);
+  document.getElementById('sStatCount').textContent=sales.length;
+  document.getElementById('sStatQty').textContent=qty;
+  document.getElementById('sStatRevenue').textContent='£'+rev.toFixed(2);
+  document.getElementById('sStatCost').textContent='£'+cost.toFixed(2);
+  document.getElementById('sStatMat').textContent='£'+mat.toFixed(2);
+  const pEl=document.getElementById('sStatProfit');
+  pEl.textContent=(profit>=0?'£':'-£')+Math.abs(profit).toFixed(2);
+  pEl.className='stat-value '+(profit>0?'profit-color':profit<0?'loss-color':'');
+}
+function sSortBy(f){if(sSortField===f)sSortDir*=-1;else{sSortField=f;sSortDir=1;}renderSalesTable();}
+
+// ═══════════════════════════════════════════
+//  STOCK TRACKER
+// ═══════════════════════════════════════════
+function renderStock(){
+  // ── Product stock ──
+  const grid=document.getElementById('stockGrid');
+  const itemNames=[...new Set(entries.map(e=>e.item))];
+  if(!itemNames.length){grid.innerHTML='<p style="color:var(--text-faint);font-size:.8rem">Add purchases to see stock levels.</p>';return;}
+
+  grid.innerHTML=itemNames.sort().map(name=>{
+    const k=name.toLowerCase();
+    const s=getStockForItem(name);
+    const avg=getAvgForItem(name);
+    const pct=s.purchased>0?Math.max(0,Math.min(100,(s.left/s.purchased)*100)):0;
+    const cls=pct>50?'ok':pct>20?'warn':'danger';
+    const adjList=adjustments.filter(a=>a.itemKey===k&&a.atype==='product');
+    const adjNote=adjList.length?`<div class="adj-badge" title="${adjList.map(a=>`${a.date}: ${a.delta>=0?'+':''}${a.delta} (${a.note})`).join(' | ')}">⚙ ${adjList.length} adj</div>`:'';
+    const safeKey=k.replace(/[^a-z0-9]/g,'_');
+    return `<div class="stock-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">
+        <div class="stock-card-name">${esc(name)}</div>${adjNote}
+      </div>
+      <div class="stock-bar-wrap"><div class="stock-bar ${cls==='ok'?'':'danger'}" style="width:${pct}%"></div></div>
+      <div class="stock-nums">
+        <div class="stock-num-left ${cls}">${s.left} left</div>
+        <div class="stock-num-detail">${s.sold} sold / ${s.purchased} bought${s.adj!==0?' / '+( s.adj>0?'+':'')+s.adj+' adj':''}</div>
+      </div>
+      <div class="stock-avg">${avg!==null?'Avg cost: £'+avg.toFixed(2)+'/item':''}</div>
+      <div class="stock-card-actions">
+        <button class="btn btn-outline" style="font-size:.68rem;padding:5px 10px;" onclick="toggleAdjPanel('${safeKey}','product')">⚙ Adjust Stock</button>
+      </div>
+      <div class="stock-adj-row" id="adj_product_${safeKey}">
+        <div class="stock-adj-inner">
+          <span class="stock-adj-label">Set actual qty to:</span>
+          <input type="number" id="adjQty_product_${safeKey}" placeholder="${s.left}" min="0" step="1" value="${s.left}"/>
+          <input type="text" id="adjNote_product_${safeKey}" placeholder="Reason (e.g. damaged, counted)" style="flex:1;min-width:120px"/>
+          <button class="btn btn-orange" style="font-size:.7rem;padding:6px 12px;" onclick="applyAdjustment('${k}','product')">Apply</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // ── Materials stock ──
+  const matGrid=document.getElementById('matStockGrid');
+  const matNames=[...new Set(materials.map(m=>m.item))];
+  if(!matNames.length){matGrid.innerHTML='<p style="color:var(--text-faint);font-size:.8rem">Add shipping materials to see stock levels.</p>';return;}
+
+  matGrid.innerHTML=matNames.sort().map(name=>{
+    const k=name.toLowerCase();
+    const s=getStockForMaterial(name);
+    const avg=getAvgForMaterial(name);
+    const pct=s.purchased>0?Math.max(0,Math.min(100,(s.left/s.purchased)*100)):0;
+    const cls=pct>50?'ok':pct>20?'warn':'danger';
+    const adjList=adjustments.filter(a=>a.itemKey===k&&a.atype==='material');
+    const adjNote=adjList.length?`<div class="adj-badge" title="${adjList.map(a=>`${a.date}: ${a.delta>=0?'+':''}${a.delta} (${a.note})`).join(' | ')}">⚙ ${adjList.length} adj</div>`:'';
+    const safeKey=k.replace(/[^a-z0-9]/g,'_');
+    return `<div class="stock-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">
+        <div class="stock-card-name">${esc(name)}</div>${adjNote}
+      </div>
+      <div class="stock-bar-wrap"><div class="stock-bar ${cls==='ok'?'':'danger'}" style="width:${pct}%"></div></div>
+      <div class="stock-nums">
+        <div class="stock-num-left ${cls}">${s.left} left</div>
+        <div class="stock-num-detail">${s.used} used / ${s.purchased} bought${s.adj!==0?' / '+(s.adj>0?'+':'')+s.adj+' adj':''}</div>
+      </div>
+      <div class="stock-avg">${avg!==null?'Avg cost: £'+avg.toFixed(4)+'/unit':''}</div>
+      <div class="stock-card-actions">
+        <button class="btn btn-outline" style="font-size:.68rem;padding:5px 10px;" onclick="toggleAdjPanel('${safeKey}','material')">⚙ Adjust Stock</button>
+      </div>
+      <div class="stock-adj-row" id="adj_material_${safeKey}">
+        <div class="stock-adj-inner">
+          <span class="stock-adj-label">Set actual qty to:</span>
+          <input type="number" id="adjQty_material_${safeKey}" placeholder="${s.left}" min="0" step="1" value="${s.left}"/>
+          <input type="text" id="adjNote_material_${safeKey}" placeholder="Reason (e.g. damaged, counted)" style="flex:1;min-width:120px"/>
+          <button class="btn btn-orange" style="font-size:.7rem;padding:6px 12px;" onclick="applyAdjustment('${k}','material')">Apply</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+//  EXPORT CSV
+// ═══════════════════════════════════════════
+function exportCSV(type){
+  const data={purchases:entries,sales,materials}[type];
+  if(!data||!data.length){toast(`No ${type} to export.`,'info');return;}
+  let headers,rows;
+  if(type==='purchases'){
+    headers=['Date','Item','Quantity','Price','Place','Seller','Avg Per Item'];
+    rows=entries.map(e=>[e.date,e.item,e.qty,e.price,e.place,e.seller,e.qty>0?(e.price/e.qty).toFixed(2):'']);
+  }else if(type==='sales'){
+    headers=['Date Sold','Platform','Order Number','Items Sold','Qty Total','Sold Price','Item Cost','Materials Used','Materials Cost','Shipping By','Shipping Cost','Net Profit'];
+    rows=sales.map(s=>[
+      s.date,s.platform||'',s.orderNum||'',
+      s.itemsSold?s.itemsSold.map(i=>i.itemName+'x'+i.qty).join(';'):(s.item||''),
+      s.qty||totalItemsQtySafe(s),
+      s.soldPrice,s.itemCost,
+      s.materialsUsed?s.materialsUsed.map(m=>m.matItem+'x'+m.qty).join(';'):'',(s.materialsCost||0).toFixed(2),
+      s.buyerPaid?'Buyer':'Seller',s.shippingCost,s.netProfit
+    ]);
+  }else{
+    headers=['Date','Material','Quantity','Price','Place','Seller','Avg Per Unit'];
+    rows=materials.map(m=>[m.date,m.item,m.qty,m.price,m.place,m.seller,m.qty>0?(m.price/m.qty).toFixed(4):'']);
+  }
+  const csv=[headers,...rows].map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=`purchaselog_${type}_${new Date().toISOString().slice(0,10)}.csv`;a.click();
+  URL.revokeObjectURL(url);
+  toast(`Exported ${data.length} ${type}.`,'success');
+}
+
+// ═══════════════════════════════════════════
+//  IMPORT CSV
+// ═══════════════════════════════════════════
+function importCSV(event){
+  const file=event.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=(ev)=>{
+    try{
+      const lines=ev.target.result.trim().split('\n');
+      if(lines.length<2){toast('No data rows.','error');return;}
+      const pr=line=>{const cells=[];let inQ=false,cell='';for(const ch of line){if(ch==='"'){inQ=!inQ;}else if(ch===','&&!inQ){cells.push(cell.trim());cell='';}else{cell+=ch;}}cells.push(cell.trim());return cells;};
+      const headers=pr(lines[0]).map(h=>h.replace(/"/g,'').toLowerCase().trim());
+      const col={date:headers.findIndex(h=>h.includes('date')),item:headers.findIndex(h=>h.includes('item')||h.includes('material')||h.includes('name')),qty:headers.findIndex(h=>h.includes('qty')||h.includes('quantity')),price:headers.findIndex(h=>h.includes('price')||h.includes('cost')),place:headers.findIndex(h=>h.includes('place')||h.includes('location')||h.includes('store')),seller:headers.findIndex(h=>h.includes('seller')||h.includes('vendor'))};
+      const imported=[];
+      for(let i=1;i<lines.length;i++){if(!lines[i].trim())continue;const cells=pr(lines[i]).map(c=>c.replace(/^"|"$/g,'').replace(/""/g,'"'));const get=k=>col[k]>=0?(cells[col[k]]||''):'';const item=get('item');if(!item)continue;imported.push({id:nextId++,date:get('date'),item,qty:parseFloat(get('qty'))||0,price:parseFloat(get('price'))||0,place:get('place'),seller:get('seller')});}
+      if(!imported.length){toast('No valid rows.','error');return;}
+      const replace=confirm(`Import ${imported.length} rows as purchases?\nOK = Replace all · Cancel = Merge`);
+      entries=replace?imported:[...entries,...imported];
+      save();clearForm();renderAll();updateSuggestions();renderStock();
+      toast(`Imported ${imported.length} purchases.`,'success');
+    }catch(err){toast('Import failed: '+err.message,'error');}
+    event.target.value='';
+  };
+  reader.readAsText(file);
+}
+
+// ═══════════════════════════════════════════
+//  SHIPMENTS
+// ═══════════════════════════════════════════
+const SHIP_STATUSES={
+  pending:  {label:'Pending',   cls:'status-pending',   icon:'⏳'},
+  dispatched:{label:'Dispatched',cls:'status-dispatched',icon:'📦'},
+  transit:  {label:'In Transit',cls:'status-transit',   icon:'🚚'},
+  delivered:{label:'Delivered', cls:'status-delivered', icon:'✅'},
+  issue:    {label:'Issue',     cls:'status-issue',     icon:'⚠️'},
+};
+
+function statusBadge(status){
+  const s=SHIP_STATUSES[status]||SHIP_STATUSES.pending;
+  return `<span class="status-badge ${s.cls}"><span class="status-dot-s"></span>${s.icon} ${s.label}</span>`;
+}
+
+function updateShipmentField(saleId,field,value){
+  const idx=sales.findIndex(s=>s.id===saleId);
+  if(idx<0)return;
+  sales[idx][field]=value;
+  save();
+  // re-render stats only to avoid flicker
+  renderShipmentStats();
+  toast('Shipment updated.','success');
+}
+
+function copyTracking(num){
+  navigator.clipboard?.writeText(num).then(()=>toast('Tracking number copied!','info')).catch(()=>toast('Select the number and copy manually.','info'));
+}
+
+function renderShipmentStats(){
+  const counts={pending:0,dispatched:0,transit:0,delivered:0,issue:0};
+  sales.forEach(s=>{ const k=s.shipStatus||'pending'; counts[k]=(counts[k]||0)+1; });
+  document.getElementById('shStatTotal').textContent=sales.length;
+  document.getElementById('shStatPending').textContent=counts.pending;
+  document.getElementById('shStatDispatched').textContent=counts.dispatched;
+  document.getElementById('shStatTransit').textContent=counts.transit;
+  document.getElementById('shStatDelivered').textContent=counts.delivered;
+}
+
+function renderShipments(){
+  renderShipmentStats();
+  const q=(document.getElementById('shSearchInput')?.value||'').toLowerCase();
+  const fStatus=document.getElementById('shFilterStatus')?.value||'';
+  let rows=[...sales];
+  if(q) rows=rows.filter(s=>[s.orderNum,s.trackingNum,s.carrier,s.platform,s.item].some(v=>String(v||'').toLowerCase().includes(q)));
+  if(fStatus) rows=rows.filter(s=>(s.shipStatus||'pending')===fStatus);
+  // Sort newest first
+  rows.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+
+  const grid=document.getElementById('shipmentsGrid');
+  if(!rows.length){
+    grid.innerHTML=`<p style="color:var(--text-faint);font-size:.8rem">${sales.length?'No results for that filter.':'No sales recorded yet.'}</p>`;
+    return;
+  }
+
+  grid.innerHTML=rows.map(s=>{
+    const status=s.shipStatus||'pending';
+    const itemsText=s.itemsSold&&s.itemsSold.length?s.itemsSold.map(i=>`${esc(i.itemName)} ×${i.qty}`).join(', '):(s.item||'—');
+    const trackingHtml=s.trackingNum
+      ?`<span class="shipment-tracking-num" onclick="copyTracking('${esc(s.trackingNum)}')" title="Click to copy">${esc(s.trackingNum)}</span>`
+      :`<span style="color:var(--text-faint);font-size:.74rem">No tracking number</span>`;
+    const carrierHtml=s.carrier?`<span class="shipment-carrier">via ${esc(s.carrier)}</span>`:'';
+    return `<div class="shipment-card">
+      <div class="shipment-card-header">
+        <div>
+          <div class="shipment-order">${s.orderNum?'#'+esc(s.orderNum):'Sale #'+s.id}</div>
+          <div class="shipment-meta">
+            ${s.platform?`<span>🛒 ${esc(s.platform)}</span>`:''}
+            ${s.date?`<span>📅 Sold ${esc(s.date)}</span>`:''}
+            ${s.dispatchDate?`<span>📦 Dispatched ${esc(s.dispatchDate)}</span>`:''}
+            <span>💰 £${s.soldPrice.toFixed(2)}</span>
+          </div>
+        </div>
+        ${statusBadge(status)}
+      </div>
+      <div class="shipment-tracking-row">${trackingHtml}${carrierHtml}</div>
+      <div class="shipment-items">📦 ${itemsText}</div>
+      <div class="shipment-edit-row">
+        <label>Carrier</label>
+        <input type="text" value="${esc(s.carrier||'')}" placeholder="Carrier" list="carrierSuggestions"
+          style="width:130px" onchange="updateShipmentField(${s.id},'carrier',this.value)"/>
+        <label>Tracking #</label>
+        <input type="text" value="${esc(s.trackingNum||'')}" placeholder="Tracking number"
+          style="flex:1;min-width:120px" onchange="updateShipmentField(${s.id},'trackingNum',this.value)"/>
+        <label>Status</label>
+        <select onchange="updateShipmentField(${s.id},'shipStatus',this.value);renderShipments()">
+          ${Object.entries(SHIP_STATUSES).map(([k,v])=>`<option value="${k}" ${status===k?'selected':''}>${v.icon} ${v.label}</option>`).join('')}
+        </select>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function totalItemsQtySafe(s){return s.itemsSold?s.itemsSold.reduce((a,i)=>a+i.qty,0):(s.qty||0);}
+
+// ═══════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════
+function toast(msg,type='info'){const c=document.getElementById('toastContainer');const t=document.createElement('div');t.className=`toast ${type}`;t.innerHTML=`<div class="toast-dot"></div><span>${msg}</span>`;c.appendChild(t);setTimeout(()=>t.remove(),4000);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// ═══════════════════════════════════════════
+//  BOOT
+// ═══════════════════════════════════════════
+loadSaved();
+</script>
+</body>
+</html>
